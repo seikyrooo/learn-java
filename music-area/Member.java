@@ -1,63 +1,35 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+import java.util.List;
 
-/**
- *
- * @author administrator
- */
 public class Member extends User {
     public Member(String nama) {
         super(nama);
     }
-    
-    // polymorphism - method overriding
+
     @Override
     public void tampilkanAkses() {
-        System.out.println("Akses Member: dapat melihat playlist");
+        System.out.println("Akses " + nama + ": mencari lagu dan melihat playlist");
     }
-    
+
+    // Daftar lagunya sama dengan User, ditambah ringkasan durasi di bawahnya.
     @Override
-    public void lihatPlaylist(Lagu[] playlist, int jumlahLagu) {
+    public void lihatPlaylist(List<Lagu> playlist) {
+        super.lihatPlaylist(playlist);
+        if (playlist.isEmpty()) return;
 
-        if (jumlahLagu == 0) {
-            System.out.println("Playlist kosong!");
-        } else {
-            Double totalDurasi = 0.0;
-            for (int i = 0; i < jumlahLagu; i++) {
-                totalDurasi += playlist[i].getDurasi();
-            }
-            Double rataRataDurasi = (double) (totalDurasi / jumlahLagu);
-            
-            System.out.println();
-            System.out.println("=== Playlist ===");
-            System.out.println("Total durasi: " + totalDurasi + " Menit");
-            System.out.println("Rata-rata durasi: " + rataRataDurasi + " Menit");
-            System.out.println();
-
-            for (Lagu lagu : playlist) {
-                if (lagu != null) {
-                    lagu.tampilkanInfo();
-                    System.out.println("-------------------");
-                }
-            }
-        }
+        int total = 0;
+        for (Lagu lagu : playlist) total += lagu.detik();
+        System.out.println("Total durasi: " + Lagu.formatDurasi(total));
+        System.out.println("Rata-rata durasi: " + Lagu.formatDurasi(total / playlist.size()));
     }
 
-    public void cariLagu(String cariJudul,Lagu[] playlist) {
-        int laguDitemukan = 0;
+    public void cariLagu(List<Lagu> playlist, String judul) {
+        int ditemukan = 0;
         for (Lagu lagu : playlist) {
-            if (lagu != null && lagu.getJudul().toLowerCase().contains(cariJudul.toLowerCase())) {
+            if (lagu.judul().toLowerCase().contains(judul.toLowerCase())) {
                 lagu.tampilkanInfo();
-                laguDitemukan++;
+                ditemukan++;
             }
         }
-        if (laguDitemukan == 0) {
-            System.out.println("Lagu tidak ditemukan.");
-        } else {
-            System.out.println("Total lagu ditemukan: " + laguDitemukan);
-        }
+        System.out.println(ditemukan == 0 ? "Lagu tidak ditemukan." : "Total lagu ditemukan: " + ditemukan);
     }
-
 }
