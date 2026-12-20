@@ -1,99 +1,54 @@
-/**
- * Class LinkedList mengelola kumpulan data buku menggunakan struktur linked list.
- */
 public class LinkedList {
     private Node head;
     private Node tail;
     private int size;
 
-    /**
-     * Menambahkan buku baru ke bagian akhir linked list.
-     */
     public void addLast(Book book) {
         Node newNode = new Node(book);
-
-        // Jika list masih kosong, node baru menjadi head sekaligus tail.
         if (head == null) {
             head = newNode;
-            tail = newNode;
         } else {
-            // Jika sudah ada data, hubungkan tail lama ke node baru.
             tail.next = newNode;
-            tail = newNode;
         }
-
+        tail = newNode;
         size++;
     }
 
-    /**
-     * Menghapus dan mengembalikan buku terakhir dari linked list.
-     */
     public Book removeLast() {
-        if (head == null) {
-            return null;
-        }
+        if (head == null) return null;
 
-        // Jika hanya ada satu data, head dan tail dikosongkan.
+        Book removed = tail.data;
         if (head == tail) {
-            Book removedBook = head.data;
             head = null;
             tail = null;
-            size--;
-            return removedBook;
+        } else {
+            // Node hanya tahu node berikutnya, jadi node sebelum tail dicari dari depan.
+            Node current = head;
+            while (current.next != tail) current = current.next;
+            current.next = null;
+            tail = current;
         }
-
-        // Mencari node sebelum tail agar tail lama bisa dilepas.
-        Node current = head;
-        while (current.next != tail) {
-            current = current.next;
-        }
-
-        Book removedBook = tail.data;
-        current.next = null;
-        tail = current;
         size--;
-        return removedBook;
+        return removed;
     }
 
-    /**
-     * Mencari buku berdasarkan kode buku.
-     */
     public Book findByCode(String code) {
-        Node current = head;
-
-        // Menelusuri node satu per satu dari head sampai akhir list.
-        while (current != null) {
-            if (current.data.getCode().equalsIgnoreCase(code)) {
-                return current.data;
-            }
-            current = current.next;
+        for (Node current = head; current != null; current = current.next) {
+            if (current.data.code().equalsIgnoreCase(code)) return current.data;
         }
-
         return null;
     }
 
-    /**
-     * Menampilkan semua buku yang tersimpan di linked list.
-     */
     public void displayAll() {
         if (head == null) {
             System.out.println("Daftar buku masih kosong.");
             return;
         }
 
-        Node current = head;
         System.out.println("Daftar Buku:");
-        while (current != null) {
+        for (Node current = head; current != null; current = current.next) {
             System.out.println(current.data);
-            current = current.next;
         }
         System.out.println("Total Buku: " + size);
-    }
-
-    /**
-     * Mengembalikan jumlah buku yang ada di linked list.
-     */
-    public int size() {
-        return size;
     }
 }

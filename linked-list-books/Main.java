@@ -1,127 +1,97 @@
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-/**
- * Class Main menjalankan menu utama untuk program data buku.
- */
 public class Main {
-    private static final Scanner SCANNER = new Scanner(System.in);
+    private static final Scanner INPUT = new Scanner(System.in);
+    private static final LinkedList BOOKS = new LinkedList();
 
-    /**
-     * Method utama program. Menu akan terus ditampilkan sampai user memilih keluar.
-     */
     public static void main(String[] args) {
-        LinkedList books = new LinkedList();
-        boolean running = true;
+        try {
+            menu();
+        } catch (NoSuchElementException e) {
+            System.out.println(); // input habis, misalnya karena Ctrl+D
+        }
+    }
 
-        while (running) {
-            showMenu();
-            int choice = readInt("Pilih menu: ");
+    private static void menu() {
+        while (true) {
+            System.out.println("""
+
+                    ===== SISTEM DATA BUKU =====
+                    1. Tambah Buku
+                    2. Hapus Buku Terakhir
+                    3. Cari Buku
+                    4. Lihat Semua Buku
+                    5. Keluar""");
+            String choice = ask("Pilih menu: ");
             System.out.println();
 
             switch (choice) {
-                case 1 -> addBook(books);
-                case 2 -> removeBook(books);
-                case 3 -> findBook(books);
-                case 4 -> books.displayAll();
-                case 5 -> {
-                    running = false;
+                case "1" -> addBook();
+                case "2" -> removeLastBook();
+                case "3" -> findBook();
+                case "4" -> BOOKS.displayAll();
+                case "5" -> {
                     System.out.println("Program selesai.");
+                    return;
                 }
                 default -> System.out.println("Menu tidak valid.");
             }
-
-            System.out.println();
         }
     }
 
-    /**
-     * Menampilkan daftar menu program data buku.
-     */
-    private static void showMenu() {
-        System.out.println("===== SISTEM DATA BUKU =====");
-        System.out.println("1. Tambah Buku");
-        System.out.println("2. Hapus Buku");
-        System.out.println("3. Cari Buku");
-        System.out.println("4. Lihat Semua Buku");
-        System.out.println("5. Keluar");
-    }
+    private static void addBook() {
+        String code = readNewCode();
+        String title = readText("Masukkan Judul: ");
+        String author = readText("Masukkan Penulis: ");
 
-    /**
-     * Membaca input data buku dari user lalu menambahkannya ke linked list.
-     */
-    private static void addBook(LinkedList books) {
-        String code = readRequired("Masukkan Kode Buku: ");
-        while (code.length() > 5) {
-            System.out.println("Kode buku maksimal 5 karakter.");
-            code = readRequired("Masukkan Kode Buku: ");
-        }
-
-        String title = readRequired("Masukkan Judul: ");
-        String author = readRequired("Masukkan Penulis: ");
-
-        books.addLast(new Book(code, title, author));
+        BOOKS.addLast(new Book(code, title, author));
         System.out.println("Data berhasil ditambahkan!");
-        if (books.size() < 5) {
-            System.out.println("Catatan: data buku saat ini masih kurang dari 5.");
-        }
     }
 
-    /**
-     * Menghapus buku terakhir yang tersimpan di linked list.
-     */
-    private static void removeBook(LinkedList books) {
-        Book removedBook = books.removeLast();
-        if (removedBook == null) {
+    private static void removeLastBook() {
+        Book removed = BOOKS.removeLast();
+        if (removed == null) {
             System.out.println("Tidak ada data untuk dihapus.");
-            return;
+        } else {
+            System.out.println("Data buku terakhir berhasil dihapus:");
+            System.out.println(removed);
         }
-
-        System.out.println("Data buku terakhir berhasil dihapus:");
-        System.out.println(removedBook);
     }
 
-    /**
-     * Mencari buku berdasarkan kode yang dimasukkan user.
-     */
-    private static void findBook(LinkedList books) {
-        String code = readRequired("Masukkan Kode Buku: ");
-        Book foundBook = books.findByCode(code);
-
-        if (foundBook == null) {
+    private static void findBook() {
+        Book found = BOOKS.findByCode(readText("Masukkan Kode Buku: "));
+        if (found == null) {
             System.out.println("Buku tidak ditemukan.");
-            return;
+        } else {
+            System.out.println("Detail buku ditemukan:");
+            System.out.println(found);
         }
-
-        System.out.println("Detail buku ditemukan:");
-        System.out.println(foundBook);
     }
 
-    /**
-     * Membaca input angka bertipe int dan mengulang jika input tidak valid.
-     */
-    private static int readInt(String prompt) {
+    private static String readNewCode() {
         while (true) {
-            System.out.print(prompt);
-            String input = SCANNER.nextLine().trim();
-            try {
-                return Integer.parseInt(input);
-            } catch (NumberFormatException exception) {
-                System.out.println("Input harus berupa angka.");
+            String code = readText("Masukkan Kode Buku: ");
+            if (code.length() > 5) {
+                System.out.println("Kode buku maksimal 5 karakter.");
+            } else if (BOOKS.findByCode(code) != null) {
+                System.out.println("Kode " + code + " sudah dipakai.");
+            } else {
+                return code;
             }
         }
     }
 
-    /**
-     * Membaca input teks dan memastikan input tidak kosong.
-     */
-    private static String readRequired(String prompt) {
+    private static String readText(String prompt) {
         while (true) {
-            System.out.print(prompt);
-            String input = SCANNER.nextLine().trim();
-            if (!input.isEmpty()) {
-                return input;
-            }
+            String text = ask(prompt);
+            if (!text.isEmpty()) return text;
             System.out.println("Input tidak boleh kosong.");
         }
+    }
+
+    private static String ask(String prompt) {
+        System.out.print(prompt);
+        return INPUT.nextLine().trim();
     }
 }
