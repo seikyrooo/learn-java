@@ -1,29 +1,30 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author administrator
- */
 public class Mahasiswa {
-    // Data Atribut Mahasiswa
-    private String nama;
-    private String nim;
-    private String jurusan;
-    private Double ipk;
+    private static final double IPK_LULUS = 3.00;
 
-    // Constructor untuk menginisialisasi data Mahasiswa
-    public Mahasiswa(String nama, String nim, String jurusan, Double ipk) {
+    private final String nama;
+    private final String nim;
+    private final String jurusan;
+    private double ipk;
+
+    public Mahasiswa(String nama, String nim, String jurusan, double ipk) {
         this.nama = nama;
         this.nim = nim;
         this.jurusan = jurusan;
+        setIpk(ipk);
+    }
+
+    public String getNim() {
+        return nim;
+    }
+
+    public final void setIpk(double ipk) {
+        if (!(ipk >= 0 && ipk <= 4)) { // bentuk ini juga menolak NaN
+            throw new IllegalArgumentException("IPK harus antara 0 dan 4");
+        }
         this.ipk = ipk;
     }
 
-    // Method untuk menampilkan informasi Mahasiswa
-    public void tampikanInfo() {
+    public void tampilkanInfo() {
         System.out.println("Nama: " + nama);
         System.out.println("NIM: " + nim);
         System.out.println("Jurusan: " + jurusan);
@@ -32,39 +33,14 @@ public class Mahasiswa {
         System.out.println("Predikat: " + hitungPredikat());
     }
 
-    // Getter dan Setter untuk atribut Mahasiswa
-    public double getIpk() {
-        return ipk;
-    }
-
-    public void setIpk(double ipk) {
-        this.ipk = ipk;
-    }
-
-    // Getter untuk NIM
-    public String getNim() {
-        return nim;
-    }
-
-    // Method untuk mengecek kelulusan berdasarkan IPK
     public String cekKelulusan() {
-        if (ipk >= 3.00) {
-            return "Lulus";
-        } else {
-            return "Belum Lulus";
-        }
+        return ipk >= IPK_LULUS ? "Lulus" : "Belum Lulus";
     }
 
-    // Method untuk menghitung predikat berdasarkan IPK
     public String hitungPredikat() {
-        if (ipk >= 3.75) {
-            return "Dengan Pujian";
-        } else if (ipk >= 3.50) {
-            return "Sangat Memuaskan";
-        } else if (ipk >= 3.00) {
-            return "Memuaskan";
-        } else {
-            return "Perlu Perbaikan";
-        }
+        if (ipk >= 3.75) return "Dengan Pujian";
+        if (ipk >= 3.50) return "Sangat Memuaskan";
+        if (ipk >= IPK_LULUS) return "Memuaskan";
+        return "Perlu Perbaikan";
     }
 }
