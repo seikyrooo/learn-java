@@ -1,108 +1,68 @@
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.function.IntConsumer;
 
 public class Main {
+    private static final int SIZE = 10_000;
+    private static final int MIDDLE = SIZE / 2;
+    private static final int OPERATIONS = 1_000; // operasi dalam satu putaran
+    private static final int WARMUP = 20;        // putaran awal, saat JIT masih mengompilasi kodenya
+    private static final int ROUNDS = 50;        // putaran yang dihitung
+
+    private static final ArrayList<Integer> list = new ArrayList<>();
+    private static int[] arr = new int[SIZE];
+    private static long result; // dipakai supaya JIT tidak membuang operasi yang hasilnya menganggur
 
     public static void main(String[] args) {
-
-        int size = 10000;     // jumlah data
-        int repeat = 100;     // pengulangan biar hasil stabil
-
-        int[] arr = new int[size];
-        ArrayList<Integer> list = new ArrayList<>();
-
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < SIZE; i++) {
             arr[i] = i;
             list.add(i);
         }
 
-        long start, end;
+        System.out.printf("Rata-rata per operasi pada %d elemen, dalam nanodetik%n%n", SIZE);
+        System.out.printf("%-14s %9s %9s%n", "Operasi", "Array", "ArrayList");
 
-        // ================= TRAVERSAL =================
-        long totalArrTraversal = 0;
-        long totalListTraversal = 0;
+        printRow("Traversal",
+                time(i -> result += ArrayOperations.traverse(arr)),
+                time(i -> result += ArrayListOperations.traverse(list)));
 
-        for (int i = 0; i < repeat; i++) {
-            start = System.nanoTime();
-            Arrays.toString(arr);
-            end = System.nanoTime();
-            totalArrTraversal += (end - start);
+        // i * 10 membuat nilai yang dicari tersebar dari awal sampai akhir.
+        printRow("Linear search",
+                time(i -> result += ArrayOperations.linearSearch(arr, i * 10)),
+                time(i -> result += ArrayListOperations.linearSearch(list, i * 10)));
+        printRow("Binary search",
+                time(i -> result += ArrayOperations.binarySearch(arr, i * 10)),
+                time(i -> result += ArrayListOperations.binarySearch(list, i * 10)));
 
-            start = System.nanoTime();
-            list.toString();
-            end = System.nanoTime();
-            totalListTraversal += (end - start);
+        printRow("Insert",
+                time(i -> arr = ArrayOperations.insert(arr, i, MIDDLE),
+                     i -> arr = ArrayOperations.delete(arr, MIDDLE)),
+                time(i -> ArrayListOperations.insert(list, i, MIDDLE),
+                     i -> ArrayListOperations.delete(list, MIDDLE)));
+        printRow("Delete",
+                time(i -> arr = ArrayOperations.delete(arr, MIDDLE),
+                     i -> arr = ArrayOperations.insert(arr, i, MIDDLE)),
+                time(i -> ArrayListOperations.delete(list, MIDDLE),
+                     i -> ArrayListOperations.insert(list, i, MIDDLE)));
+    }
+
+    private static double time(IntConsumer operation) {
+        return time(operation, i -> { });
+    }
+
+    // undo mengembalikan jumlah elemen seperti semula dan tidak ikut diukur.
+    private static double time(IntConsumer operation, IntConsumer undo) {
+        long total = 0;
+        for (int round = -WARMUP; round < ROUNDS; round++) {
+            long start = System.nanoTime();
+            for (int i = 0; i < OPERATIONS; i++) operation.accept(i);
+            if (round >= 0) total += System.nanoTime() - start;
+
+            for (int i = 0; i < OPERATIONS; i++) undo.accept(i);
         }
+        return (double) total / ROUNDS / OPERATIONS;
+    }
 
-        double timeArrTraversal = (totalArrTraversal / repeat) / 1_000_000.0;
-        double timeListTraversal = (totalListTraversal / repeat) / 1_000_000.0;
-
-        // ================= SEARCH =================
-        long totalArrSearch = 0;
-        long totalListSearch = 0;
-
-        for (int i = 0; i < repeat; i++) {
-            start = System.nanoTime();
-            ArrayOperations.linearSearch(arr, size - 1);
-            end = System.nanoTime();
-            totalArrSearch += (end - start);
-
-            start = System.nanoTime();
-            list.indexOf(size - 1);
-            end = System.nanoTime();
-            totalListSearch += (end - start);
-        }
-
-        double timeArrSearch = (totalArrSearch / repeat) / 1_000_000.0;
-        double timeListSearch = (totalListSearch / repeat) / 1_000_000.0;
-
-        // ================= INSERT =================
-        long totalArrInsert = 0;
-        long totalListInsert = 0;
-
-        for (int i = 0; i < repeat; i++) {
-            start = System.nanoTime();
-            ArrayOperations.insert(arr, 9999, size / 2);
-            end = System.nanoTime();
-            totalArrInsert += (end - start);
-
-            start = System.nanoTime();
-            list.add(size / 2, 9999);
-            list.remove(size / 2); // balikin kondisi
-            end = System.nanoTime();
-            totalListInsert += (end - start);
-        }
-
-        double timeArrInsert = (totalArrInsert / repeat) / 1_000_000.0;
-        double timeListInsert = (totalListInsert / repeat) / 1_000_000.0;
-
-        // ================= DELETE =================
-        long totalArrDelete = 0;
-        long totalListDelete = 0;
-
-        for (int i = 0; i < repeat; i++) {
-            start = System.nanoTime();
-            ArrayOperations.delete(arr, size / 2);
-            end = System.nanoTime();
-            totalArrDelete += (end - start);
-
-            start = System.nanoTime();
-            list.remove(size / 2);
-            list.add(size / 2, size / 2); // balikin kondisi
-            end = System.nanoTime();
-            totalListDelete += (end - start);
-        }
-
-        double timeArrDelete = (totalArrDelete / repeat) / 1_000_000.0;
-        double timeListDelete = (totalListDelete / repeat) / 1_000_000.0;
-
-        // ================= OUTPUT =================
-        System.out.println("\n=== PERBANDINGAN WAKTU (ms) ===");
-        System.out.println("Operasi\t\tArray\t\tArrayList");
-        System.out.println("------------------------------------------------");
-        System.out.println("Traversal\t" + timeArrTraversal + "\t\t" + timeListTraversal);
-        System.out.println("Search\t\t" + timeArrSearch + "\t\t" + timeListSearch);
-        System.out.println("Insert\t\t" + timeArrInsert + "\t\t" + timeListInsert);
-        System.out.println("Delete\t\t" + timeArrDelete + "\t\t" + timeListDelete);
+    private static void printRow(String name, double array, double arrayList) {
+        System.out.printf("%-14s %9.0f %9.0f%n", name, array, arrayList);
     }
 }

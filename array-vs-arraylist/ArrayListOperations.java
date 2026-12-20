@@ -3,28 +3,27 @@ import java.util.Collections;
 
 public class ArrayListOperations {
 
-    // Method untuk menampilkan isi ArrayList
-    public static void traverse(ArrayList<Integer> list) {
-        System.out.println("ArrayList Traversal: " + list);
+    public static long traverse(ArrayList<Integer> list) {
+        long sum = 0;
+        for (int value : list) sum += value;
+        return sum;
     }
 
-    // Method untuk menambahkan elemen
-    public static void add(ArrayList<Integer> list, int value) {
-        list.add(value);
-    }
-
-    // Method untuk menghapus elemen berdasarkan nilai
-    public static void remove(ArrayList<Integer> list, int value) {
-        list.remove(Integer.valueOf(value));
-    }
-
-    // Method untuk mencari elemen
-    public static int search(ArrayList<Integer> list, int key) {
+    public static int linearSearch(ArrayList<Integer> list, int key) {
         return list.indexOf(key);
     }
 
-    // Method untuk mengurutkan ArrayList
-    public static void sort(ArrayList<Integer> list) {
-        Collections.sort(list);
+    // ArrayList harus sudah terurut.
+    public static int binarySearch(ArrayList<Integer> list, int key) {
+        return Collections.binarySearch(list, key);
+    }
+
+    public static void insert(ArrayList<Integer> list, int value, int index) {
+        list.add(index, value);
+    }
+
+    // remove(int) menghapus berdasarkan posisi, remove(Object) berdasarkan nilai.
+    public static void delete(ArrayList<Integer> list, int index) {
+        list.remove(index);
     }
 }
